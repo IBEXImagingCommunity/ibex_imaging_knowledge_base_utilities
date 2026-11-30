@@ -19,6 +19,11 @@ needed. This is equivalent to summarizing all activity on a feature branch versu
 
 ## Unreleased
 
+## v1.2.2
+
+### Changed
+* create_draft_release_notes - Modify to use bibtexparser v2.
+
 ## v1.2.1
 
 ### Fixed
