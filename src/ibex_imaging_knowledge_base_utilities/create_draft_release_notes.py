@@ -80,8 +80,7 @@ def create_draft_release_notes(old_tag, new_tag, output_file):
         old_reagent_resources_df = read_reagent_resources_csv(reagent_file)
         with open(zenodo_file) as fp:
             old_zenodo_dict = json.load(fp)
-        with open(publications_file) as biblatex_file:
-            old_bib_database = bibtexparser.load(biblatex_file)
+        old_bib_database = bibtexparser.parse_file(publications_file)
 
         # Read data from new tag
         subprocess.run(["git", "checkout", new_tag], check=True, capture_output=True)
@@ -92,8 +91,7 @@ def create_draft_release_notes(old_tag, new_tag, output_file):
         new_reagent_resources_df = read_reagent_resources_csv(reagent_file)
         with open(zenodo_file) as fp:
             new_zenodo_dict = json.load(fp)
-        with open(publications_file) as biblatex_file:
-            new_bib_database = bibtexparser.load(biblatex_file)
+        new_bib_database = bibtexparser.parse_file(publications_file)
 
         # Compute the number of new reagent validations. Only consider the
         # columns that define the reagent validation configuration.
@@ -189,8 +187,18 @@ def create_draft_release_notes(old_tag, new_tag, output_file):
                 release_notes_str += f"* {header}: {old_count - new_count} removed\n"
         # Compute differences between new and old publication files, all bibtex entries
         # have a doi field (required by the knowledge-base).
-        old_dois = set([bib_entry["doi"] for bib_entry in old_bib_database.entries])
-        new_dois = set([bib_entry["doi"] for bib_entry in new_bib_database.entries])
+        old_dois = set(
+            [
+                bib_entry.fields_dict["doi"].value
+                for bib_entry in old_bib_database.entries
+            ]
+        )
+        new_dois = set(
+            [
+                bib_entry.fields_dict["doi"].value
+                for bib_entry in new_bib_database.entries
+            ]
+        )
         new_publications = new_dois - old_dois
         removed_publications = old_dois - new_dois
         if new_publications or removed_publications:
